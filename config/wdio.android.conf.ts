@@ -39,7 +39,7 @@ export const config = {
     'appium:noReset': false,
     'appium:newCommandTimeout': 120,
   }],
-  afterTest: async function (_test, _context, { error }) {
+  afterTest: async function (_test: unknown, _context: unknown, { error }: { error?: Error }) {
     if (error) {
       const fs = await import('node:fs/promises');
       await fs.mkdir(path.resolve('reports/screenshots'), { recursive: true });
