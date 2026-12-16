@@ -39,7 +39,7 @@ For local Android execution install:
 1. Node.js 24 (LTS) and npm.
 2. JDK 17.
 3. Android Studio with Android SDK and an Android Emulator.
-4. Appium's UiAutomator2 driver (installed as a project dependency).
+4. Appium's UiAutomator2 driver (installed once through the Appium CLI).
 
 Configure `JAVA_HOME` and `ANDROID_HOME`. Add the Android SDK `platform-tools` and `emulator` directories to `PATH`.
 
@@ -63,6 +63,7 @@ Clone the repository and install dependencies:
 git clone https://github.com/Sen1cus/mobile-app-automation.git
 cd mobile-app-automation
 npm install
+npm run setup:appium
 ```
 
 Download the APK into the ignored `apps` directory:
@@ -106,7 +107,7 @@ Run the TypeScript compiler without emitting files:
 npm run typecheck
 ```
 
-The Appium service is started automatically by WebdriverIO. Make sure the emulator is already running before starting the tests.
+The Appium service is started automatically by WebdriverIO. The UiAutomator2 driver must be installed once with `npm run setup:appium` (already included in the installation steps). Make sure the emulator is already running before starting the tests.
 
 ## Configuration
 
