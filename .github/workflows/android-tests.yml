@@ -9,6 +9,10 @@ on:
   schedule:
     - cron: '0 2 * * *'
 
+concurrency:
+  group: android-tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android-tests:
     runs-on: ubuntu-latest
@@ -35,7 +39,7 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
-          profile: Pixel_7
+          profile: pixel_2
           emulator-options: -no-window -no-audio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
