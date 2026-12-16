@@ -75,11 +75,7 @@ Invoke-WebRequest -Uri "https://github.com/webdriverio/native-demo-app/releases/
 
 The test configuration uses this path by default. To use another location, set the `APP_PATH` environment variable.
 
-Install the APK on the running emulator:
-
-```bash
-adb install -r apps/android.wdio.native.app.v2.2.0.apk
-```
+The WebdriverIO capability points Appium to this APK. Appium installs the application on the selected emulator when the test session starts, so a separate `adb install` is not required.
 
 ## Running tests
 
