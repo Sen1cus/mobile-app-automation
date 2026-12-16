@@ -20,7 +20,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -44,6 +43,7 @@ jobs:
               --output apps/android.wdio.native.app.v2.2.0.apk
             echo "fe1d605ce099c73d93f33e5cbcb0df0bea437ce57aaaaf156b3b0fa1ca54931d  apps/android.wdio.native.app.v2.2.0.apk" | sha256sum --check
             npm install
+            npm run setup:appium
             npm run typecheck
             npm test
 
