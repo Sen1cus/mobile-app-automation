@@ -1,5 +1,4 @@
 import path from 'node:path';
-import type { Options } from '@wdio/types';
 
 process.env.MOBILE_PLATFORM = 'ios';
 
@@ -7,7 +6,7 @@ const appPath = process.env.IOS_APP_PATH
   ? path.resolve(process.env.IOS_APP_PATH)
   : path.resolve('apps/ios/NativeDemoApp.app');
 
-export const config: Options.Testrunner = {
+export const config = {
   runner: 'local',
   specs: ['./test/specs/**/*.spec.ts'],
   maxInstances: 1,
