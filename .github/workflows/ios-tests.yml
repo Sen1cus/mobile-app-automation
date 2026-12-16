@@ -9,6 +9,10 @@ on:
   schedule:
     - cron: '0 2 * * *'
 
+concurrency:
+  group: ios-tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ios-tests:
     runs-on: macos-15
