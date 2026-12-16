@@ -9,7 +9,10 @@
     "test:login": "wdio run ./config/wdio.android.conf.ts --spec ./test/specs/login.spec.ts",
     "test:forms": "wdio run ./config/wdio.android.conf.ts --spec ./test/specs/forms.spec.ts",
     "typecheck": "tsc --noEmit",
-    "setup:appium": "appium driver install uiautomator2"
+    "setup:appium": "npm run setup:android",
+    "setup:android": "appium driver install uiautomator2",
+    "setup:ios": "appium driver install xcuitest",
+    "test:ios": "wdio run ./config/wdio.ios.conf.ts"
   },
   "devDependencies": {
     "@wdio/appium-service": "^9.0.0",
