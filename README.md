@@ -1,34 +1,49 @@
 # Mobile App Automation
 
-Android mobile test automation project built with **WebdriverIO, Appium 3, TypeScript and Mocha**.
+Mobile UI automation project built with **WebdriverIO, Appium 3, TypeScript and Mocha**.
 
 The target is the official [WebdriverIO Native Demo App](https://github.com/webdriverio/native-demo-app), pinned to release [v2.2.0](https://github.com/webdriverio/native-demo-app/releases/tag/v2.2.0).
 
 ## Scope
 
-- Android Emulator is the primary execution target.
-- iOS Simulator is a possible follow-up; it is not implemented or verified in this version.
+- Android Emulator is the mandatory execution target.
+- iOS Simulator is included as an additional platform target.
+- The same scenarios and Page Objects are intended to run on both platforms.
 - Tests are independent and can be run separately or together.
 - Page Object Model separates screen interactions from test assertions.
 - Prefer accessibility identifiers and stable test IDs; avoid XPath and fixed sleeps.
-- The APK is downloaded from the pinned upstream release and is not committed to this repository.
+- App binaries are downloaded from the pinned upstream release and are not committed to this repository.
 
-## Automated scenarios
+## Why UI automation?
 
-| Spec | Scenario | What is verified |
-| --- | --- | --- |
-| `login.spec.ts` | Successful login form submission | Valid email + password of at least 8 characters produce the success alert |
-| `login.spec.ts` | Invalid email | Invalid email is rejected and the validation message is displayed |
-| `forms.spec.ts` | Text input echo | Entered text is reflected in the result label |
+The assignment specifies **WebdriverIO + Appium + TypeScript** and provides native Android and iOS application builds. This combination points to mobile UI automation: WebdriverIO drives Appium, and Appium automates the installed native application on a device or simulator.
 
-**Important:** The demo app's Login screen is a client-side validation example. It does not authenticate against a backend or require a registered user. Any syntactically valid email and password with at least 8 characters trigger its success alert.
+The supplied Native Demo App is itself a sample application for demonstrating mobile automation. The selected Login and Forms screens expose user-facing interactions and visible outcomes. Testing them through the UI verifies the complete interaction path available in this demo: locating controls, entering data, submitting forms, handling the keyboard and observing validation or result feedback.
+
+API tests were not added because the selected demo flows do not call a backend. The Login screen performs local email/password validation and displays a simulated success alert; Forms echoes text locally. There is no API contract or server-side behavior in these scenarios that could be meaningfully tested. UI tests are not a replacement for API tests: for a production application with backend services, API/integration tests would complement the UI suite.
+
+## Why these scenarios?
+
+The assignment asks for one Login scenario set and one additional screen from Forms, Swipe or Drag. Forms was selected because it provides a compact, deterministic input/output interaction without requiring gesture coordinates or complex state setup.
+
+| Spec | Scenario | Why it was selected | What is verified |
+| --- | --- | --- | --- |
+| `login.spec.ts` | Valid email + password | Covers the positive path requested for Login | Form submission produces the demo app's success alert |
+| `login.spec.ts` | Invalid email | Covers a meaningful negative validation path | Invalid email is rejected and a validation message is displayed |
+| `forms.spec.ts` | Text input echo | Selected as the second required screen; simple and repeatable | Entered text is reflected in the result label |
+
+These cases give a small but useful combination of positive behavior, negative validation and a separate screen interaction. They are not intended to provide exhaustive coverage of every control or boundary condition in the demo app.
+
+**Important:** The Login screen is a client-side validation example, not real authentication. It does not authenticate against a backend or require a registered user. Any syntactically valid email and password with at least 8 characters trigger its success alert.
 
 ## Technology
 
 - Node.js 24
 - TypeScript
 - WebdriverIO 9
-- Appium 3 + UiAutomator2
+- Appium 3
+- UiAutomator2 (Android)
+- XCUITest (iOS)
 - Mocha
 - GitHub Actions
 
@@ -36,24 +51,14 @@ The target is the official [WebdriverIO Native Demo App](https://github.com/webd
 
 For local Android execution install:
 
-1. Node.js 24 (LTS) and npm.
+1. Node.js 24 and npm.
 2. JDK 17.
 3. Android Studio with Android SDK and an Android Emulator.
-4. Appium's UiAutomator2 driver (installed once through the Appium CLI).
+4. Appium's UiAutomator2 driver.
 
-Configure `JAVA_HOME` and `ANDROID_HOME`. Add the Android SDK `platform-tools` and `emulator` directories to `PATH`.
+For local iOS Simulator execution you also need macOS, Xcode with an available iOS Simulator runtime, and Appium's XCUITest driver.
 
-Verify the tools in PowerShell:
-
-```powershell
-node --version
-npm --version
-java -version
-adb version
-adb devices
-```
-
-Start an Android emulator and confirm that `adb devices` lists it as `device`.
+Configure `JAVA_HOME` and the Android SDK environment variables for Android. Add Android SDK `platform-tools` and `emulator` directories to `PATH`.
 
 ## Installation
 
@@ -63,8 +68,16 @@ Clone the repository and install dependencies:
 git clone https://github.com/Sen1cus/mobile-app-automation.git
 cd mobile-app-automation
 npm install
-npm run setup:appium
 ```
+
+Install the driver for the platform you intend to run:
+
+```bash
+npm run setup:android
+npm run setup:ios
+```
+
+### Android app
 
 Download the APK into the ignored `apps` directory:
 
@@ -73,43 +86,63 @@ New-Item -ItemType Directory -Force apps
 Invoke-WebRequest -Uri "https://github.com/webdriverio/native-demo-app/releases/download/v2.2.0/android.wdio.native.app.v2.2.0.apk" -OutFile "apps/android.wdio.native.app.v2.2.0.apk"
 ```
 
-The test configuration uses this path by default. To use another location, set the `APP_PATH` environment variable.
+Start an Android emulator and confirm it is available with `adb devices`.
 
-The WebdriverIO capability points Appium to this APK. Appium installs the application on the selected emulator when the test session starts, so a separate `adb install` is not required.
+### iOS app
+
+On macOS, download and extract the simulator build:
+
+```bash
+mkdir -p apps/ios
+curl -L "https://github.com/webdriverio/native-demo-app/releases/download/v2.2.0/ios.simulator.wdio.native.app.v2.2.0.zip" -o apps/ios/native-demo-app.zip
+unzip -q apps/ios/native-demo-app.zip -d apps/ios
+```
+
+Set `IOS_APP_PATH` to the extracted `.app` bundle if it is not located at the default path expected by the iOS configuration. Boot an iOS Simulator before running tests.
 
 ## Running tests
 
-Run all tests:
+Run Android tests:
 
 ```bash
 npm test
+# or
+npm run test:android
 ```
 
-Run only the login scenarios:
+Run iOS Simulator tests on macOS:
+
+```bash
+npm run test:ios
+```
+
+Run only a selected spec:
 
 ```bash
 npm run test:login
-```
-
-Run only the Forms scenario:
-
-```bash
 npm run test:forms
 ```
 
-Run the TypeScript compiler without emitting files:
+The commands above use the Android configuration. To run one spec on iOS, pass it to the iOS WDIO config, for example:
+
+```bash
+npx wdio run ./config/wdio.ios.conf.ts --spec ./test/specs/login.spec.ts
+```
+
+Run TypeScript type checking:
 
 ```bash
 npm run typecheck
 ```
 
-The Appium service is started automatically by WebdriverIO. The UiAutomator2 driver must be installed once with `npm run setup:appium` (already included in the installation steps). Make sure the emulator is already running before starting the tests.
+The emulator/simulator must be running before test execution. WebdriverIO starts the Appium server automatically; the relevant Appium platform driver must already be installed.
 
 ## Configuration
 
-The Android configuration is in `config/wdio.android.conf.ts`.
+- `config/wdio.android.conf.ts`: Android capabilities and UiAutomator2.
+- `config/wdio.ios.conf.ts`: iOS capabilities and XCUITest.
 
-Optional environment variables:
+Android environment variables:
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
@@ -117,26 +150,31 @@ Optional environment variables:
 | `ANDROID_DEVICE_NAME` | Appium device name | `Android Emulator` |
 | `ANDROID_UDID` | Specific emulator/device UDID | Not set |
 
+iOS environment variables:
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `IOS_APP_PATH` | Path to the extracted simulator `.app` | `apps/ios/NativeDemoApp.app` |
+| `IOS_DEVICE_NAME` | Simulator name | `iPhone 16` |
+| `IOS_UDID` | Specific simulator UDID | Not set |
+
 ## Continuous Integration
 
-GitHub Actions workflow: [Android tests](.github/workflows/android-tests.yml).
+Two GitHub Actions workflows are provided:
 
-On pushes and pull requests to `main`, the workflow:
+- [Android tests](.github/workflows/android-tests.yml) runs on pushes, pull requests, manual dispatch and a nightly schedule using a hosted Linux runner and Android Emulator.
+- [iOS tests](.github/workflows/ios-tests.yml) runs on pushes, pull requests, manual dispatch and a nightly schedule using a hosted macOS runner and iOS Simulator.
 
-1. Sets up Java and Node.js.
-2. Starts an Android emulator.
-3. Downloads the pinned v2.2.0 APK and verifies its SHA-256 checksum.
-4. Installs npm dependencies and runs type checking.
-5. Runs the same WebdriverIO tests used locally.
-6. Uploads test screenshots/reports if the run fails.
+Both workflows download the pinned v2.2.0 app build, install the matching Appium driver, type-check the project and run the test suite. Workflow results and diagnostic artifacts are available in the repository's **Actions** tab.
 
-Workflow results are available in the repository's **Actions** tab.
+A workflow definition being present does not itself prove the tests pass. Platform support should be considered verified only after the corresponding Actions run completes successfully and its test results have been inspected.
 
 ## Project structure
 
 ```text
 config/
   wdio.android.conf.ts
+  wdio.ios.conf.ts
 test/
   data/
     credentials.ts
@@ -146,29 +184,32 @@ test/
   specs/
     forms.spec.ts
     login.spec.ts
-apps/                 # downloaded APK; ignored by Git
+apps/                 # downloaded app binaries; ignored by Git
 .github/workflows/
   android-tests.yml
+  ios-tests.yml
+docs/
+  INTERVIEW_NOTES.md
 ```
 
 ## Design decisions
 
 - **Page Object Model:** screen selectors and user interactions are kept out of test specifications.
-- **Accessibility IDs:** the demo app exposes stable test identifiers. On Android these are exposed as accessibility labels and can be located with Appium's accessibility ID strategy.
-- **Explicit waits:** assertions and interactions wait for element state rather than relying on arbitrary delays.
+- **Accessibility IDs:** stable test identifiers are preferred over selectors tied to element position or hierarchy.
+- **Explicit waits:** interactions and assertions wait for UI state rather than relying on arbitrary delays.
 - **Test isolation:** each test navigates to its screen and prepares its own input data.
 - **Pinned app version:** using a fixed release makes the test target reproducible.
-- **No committed binaries:** the APK is downloaded in CI and locally, keeping the repository lightweight.
+- **No committed binaries:** application packages are downloaded in CI and locally, keeping the repository lightweight.
 
 ## AI assistance and validation
 
-AI assistance was used to help inspect the demo app source, draft the WebdriverIO configuration, Page Objects, test cases and CI workflow. The implementation must be reviewed and executed against the actual Android app before it can be considered verified.
+AI assistance was used to help inspect the demo app source, draft the WebdriverIO configuration, Page Objects, test cases, CI workflows and documentation. Generated code and configuration still require human review and execution against the actual app builds.
 
-The following still require local or CI execution against an Android Emulator:
+The following must be confirmed by actual platform runs:
 
-- Confirming that all selectors resolve on the packaged APK.
-- Confirming keyboard handling and native alert behavior.
-- Running the complete test suite and fixing any environment-specific issues.
-- Confirming that the GitHub Actions emulator workflow completes successfully.
+- Selectors resolve against the packaged Android and iOS applications.
+- Keyboard handling and native alert behavior work on both platforms.
+- The full test suite passes independently and as a complete run.
+- Both GitHub Actions workflows complete successfully.
 
-No test execution result should be treated as passing until it has been run and observed.
+No platform should be described as passing until its run has been observed and reviewed.
