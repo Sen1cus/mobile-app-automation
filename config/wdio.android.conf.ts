@@ -1,11 +1,10 @@
 import path from 'node:path';
-import type { Options } from '@wdio/types';
 
 const appPath = process.env.APP_PATH
   ? path.resolve(process.env.APP_PATH)
   : path.resolve('apps/android.wdio.native.app.v2.2.0.apk');
 
-export const config: Options.Testrunner = {
+export const config = {
   runner: 'local',
   specs: ['./test/specs/**/*.spec.ts'],
   maxInstances: 1,
