@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * *'
 
 jobs:
   android-tests:
@@ -43,9 +45,9 @@ jobs:
               --output apps/android.wdio.native.app.v2.2.0.apk
             echo "fe1d605ce099c73d93f33e5cbcb0df0bea437ce57aaaaf156b3b0fa1ca54931d  apps/android.wdio.native.app.v2.2.0.apk" | sha256sum --check
             npm install
-            npm run setup:appium
+            npm run setup:android
             npm run typecheck
-            npm test
+            npm run test:android
 
       - name: Upload diagnostic screenshots
         if: always()
