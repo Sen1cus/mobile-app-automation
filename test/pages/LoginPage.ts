@@ -1,6 +1,10 @@
 import { $ } from '@wdio/globals';
 
 class LoginPage {
+  private get isIOS(): boolean {
+    return process.env.MOBILE_PLATFORM === 'ios';
+  }
+
   private get loginTab() {
     return $('~Login');
   }
@@ -18,19 +22,27 @@ class LoginPage {
   }
 
   private get invalidEmailMessage() {
-    return $('android=new UiSelector().text("Please enter a valid email address")');
+    return this.isIOS
+      ? $('-ios predicate string label == "Please enter a valid email address"')
+      : $('android=new UiSelector().text("Please enter a valid email address")');
   }
 
   private get successAlertTitle() {
-    return $('android=new UiSelector().text("Success")');
+    return this.isIOS
+      ? $('-ios predicate string label == "Success"')
+      : $('android=new UiSelector().text("Success")');
   }
 
   private get successAlertMessage() {
-    return $('android=new UiSelector().text("You are logged in!")');
+    return this.isIOS
+      ? $('-ios predicate string label == "You are logged in!"')
+      : $('android=new UiSelector().text("You are logged in!")');
   }
 
   private get alertOkButton() {
-    return $('android=new UiSelector().text("OK")');
+    return this.isIOS
+      ? $('-ios predicate string label == "OK"')
+      : $('android=new UiSelector().text("OK")');
   }
 
   async open(): Promise<void> {
@@ -43,11 +55,11 @@ class LoginPage {
     await this.emailInput.setValue(email);
     await this.passwordInput.setValue(password);
 
-    // The soft keyboard can cover the submit button on smaller emulator screens.
+    // The soft keyboard can cover the submit button on smaller screens.
     try {
       await browser.hideKeyboard();
     } catch {
-      // The keyboard may already be hidden; this is not a test failure.
+      // The keyboard may already be hidden.
     }
 
     await this.submitButton.click();
