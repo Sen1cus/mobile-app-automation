@@ -17,6 +17,8 @@ jobs:
   android-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      ANDROID_I_WANT_MY_TCG: 'yes'
 
     steps:
       - name: Checkout repository
