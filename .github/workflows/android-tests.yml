@@ -46,9 +46,7 @@ jobs:
           disable-animations: true
           script: |
             mkdir -p apps
-            curl --fail --location --retry 3 \
-              https://github.com/webdriverio/native-demo-app/releases/download/v2.2.0/android.wdio.native.app.v2.2.0.apk \
-              --output apps/android.wdio.native.app.v2.2.0.apk
+            curl --fail --location --retry 3 --output apps/android.wdio.native.app.v2.2.0.apk "https://github.com/webdriverio/native-demo-app/releases/download/v2.2.0/android.wdio.native.app.v2.2.0.apk"
             echo "fe1d605ce099c73d93f33e5cbcb0df0bea437ce57aaaaf156b3b0fa1ca54931d  apps/android.wdio.native.app.v2.2.0.apk" | sha256sum --check
             npm install
             npm run setup:android
