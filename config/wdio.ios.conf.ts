@@ -44,6 +44,12 @@ export const config = {
     ...(process.env.IOS_WDA_URL
       ? { 'appium:webDriverAgentUrl': process.env.IOS_WDA_URL }
       : {}),
+    ...(process.env.WDA_BOOTSTRAP_PATH
+      ? {
+          'appium:useXctestrunFile': true,
+          'appium:bootstrapPath': process.env.WDA_BOOTSTRAP_PATH,
+        }
+      : {}),
     'appium:showXcodeLog': true,
   }],
 };
