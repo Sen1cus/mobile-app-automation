@@ -10,7 +10,7 @@ on:
     - cron: '0 2 * * *'
 
 concurrency:
-  group: ios-tests-${{ github.ref }}
+  group: ios-tests-v2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -74,7 +74,7 @@ jobs:
           npm run test:ios
 
       - name: Upload diagnostic screenshots
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: ios-test-diagnostics
