@@ -38,10 +38,13 @@ jobs:
           xcodebuild -version
           xcrun simctl list devices available
 
-      - name: Boot iOS Simulator
+      - name: Boot iPhone 16 simulator (iOS 18.5)
         run: |
-          xcrun simctl boot "iPhone 16"
-          xcrun simctl bootstatus booted -b
+          DEVICE_UDID="124A5207-8557-4449-A3CD-D20DDB70528D"
+          xcrun simctl boot "$DEVICE_UDID"
+          xcrun simctl bootstatus "$DEVICE_UDID" -b
+          echo "IOS_UDID=$DEVICE_UDID" >> "$GITHUB_ENV"
+          echo "IOS_DEVICE_NAME=iPhone 16" >> "$GITHUB_ENV"
 
       - name: Download and extract iOS demo app
         run: |
