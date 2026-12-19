@@ -13,7 +13,7 @@ export const config = {
   logLevel: 'warn',
   bail: 0,
   waitforTimeout: 10_000,
-  connectionRetryTimeout: 120_000,
+  connectionRetryTimeout: 180_000,
   connectionRetryCount: 2,
   framework: 'mocha',
   reporters: ['spec'],
@@ -39,5 +39,8 @@ export const config = {
     'appium:app': appPath,
     'appium:noReset': false,
     'appium:newCommandTimeout': 120,
+    'appium:wdaLaunchTimeout': 120_000,
+    'appium:wdaConnectionTimeout': 120_000,
+    'appium:showXcodeLog': true,
   }],
 };
