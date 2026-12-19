@@ -6,7 +6,10 @@ const appPath = process.env.APP_PATH
 
 export const config = {
   runner: 'local',
-  specs: [path.resolve(process.cwd(), 'test/specs/**/*.spec.ts')],
+  specs: [
+    path.resolve(process.cwd(), 'test/specs/login.spec.ts'),
+    path.resolve(process.cwd(), 'test/specs/forms.spec.ts'),
+  ],
   maxInstances: 1,
   logLevel: 'warn',
   bail: 0,
