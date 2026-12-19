@@ -132,11 +132,62 @@ jobs:
             exit 1
           fi
 
-          echo "WDA bootstrap path: $PRODUCTS"
-          echo "IOS_WDA_BOOTSTRAP_PATH=$PRODUCTS" >> "$GITHUB_ENV"
+      - name: Start WebDriverAgent and run iOS tests
+        shell: bash
+        run: |
+          set -euo pipefail
 
-      - name: Run iOS tests
-        run: npm run test:ios
+          DERIVED_DATA="$RUNNER_TEMP/wda-derived-data"
+          WDA_LOG="$RUNNER_TEMP/wda.log"
+          WDA_PROJECT="${{ steps.wda-environment.outputs.wda_project }}"
+
+          if lsof -nP -iTCP:8100 -sTCP:LISTEN >/dev/null 2>&1; then
+            echo "Port 8100 is already occupied; refusing to attach to an unknown WDA process."
+            lsof -nP -iTCP:8100 -sTCP:LISTEN || true
+            exit 1
+          fi
+
+          echo "Starting WebDriverAgent with xcodebuild test-without-building..."
+          xcodebuild test-without-building \
+            -project "$WDA_PROJECT" \
+            -scheme WebDriverAgentRunner \
+            -destination "platform=iOS Simulator,id=$IOS_UDID" \
+            -derivedDataPath "$DERIVED_DATA" \
+            CODE_SIGNING_ALLOWED=NO > "$WDA_LOG" 2>&1 &
+          WDA_PID=$!
+
+          cleanup_wda() {
+            echo "Stopping WebDriverAgent xcodebuild process (PID $WDA_PID)."
+            kill "$WDA_PID" 2>/dev/null || true
+            wait "$WDA_PID" 2>/dev/null || true
+          }
+          trap cleanup_wda EXIT
+
+          WDA_READY=0
+          for attempt in $(seq 1 90); do
+            if ! kill -0 "$WDA_PID" 2>/dev/null; then
+              echo "The xcodebuild WDA process exited before the server became ready."
+              break
+            fi
+
+            if curl --fail --silent --show-error http://127.0.0.1:8100/status; then
+              echo
+              WDA_READY=1
+              break
+            fi
+
+            sleep 2
+          done
+
+          if [ "$WDA_READY" -ne 1 ]; then
+            echo "WebDriverAgent did not become ready within 180 seconds."
+            echo "Last 200 lines of WDA log:"
+            tail -n 200 "$WDA_LOG" || true
+            exit 1
+          fi
+
+          echo "WebDriverAgent is ready. Running WDIO tests against the existing WDA session."
+          IOS_WDA_URL="http://127.0.0.1:8100" npm run test:ios
 
       - name: Upload diagnostic screenshots
         if: failure()
