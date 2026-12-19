@@ -23,25 +23,25 @@ class LoginPage {
 
   private get invalidEmailMessage() {
     return this.isIOS
-      ? $('-ios predicate string label == "Please enter a valid email address"')
+      ? $('-ios predicate string:label == "Please enter a valid email address"')
       : $('android=new UiSelector().text("Please enter a valid email address")');
   }
 
   private get successAlertTitle() {
     return this.isIOS
-      ? $('-ios predicate string label == "Success"')
+      ? $('-ios predicate string:label == "Success"')
       : $('android=new UiSelector().text("Success")');
   }
 
   private get successAlertMessage() {
     return this.isIOS
-      ? $('-ios predicate string label == "You are logged in!"')
+      ? $('-ios predicate string:label == "You are logged in!"')
       : $('android=new UiSelector().text("You are logged in!")');
   }
 
   private get alertOkButton() {
     return this.isIOS
-      ? $('-ios predicate string label == "OK"')
+      ? $('-ios predicate string:label == "OK"')
       : $('android=new UiSelector().text("OK")');
   }
 
