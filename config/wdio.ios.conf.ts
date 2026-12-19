@@ -6,10 +6,6 @@ const appPath = process.env.IOS_APP_PATH
   ? path.resolve(process.env.IOS_APP_PATH)
   : path.resolve('apps/ios/NativeDemoApp.app');
 
-const wdaBootstrapPath = process.env.IOS_WDA_BOOTSTRAP_PATH
-  ? path.resolve(process.env.IOS_WDA_BOOTSTRAP_PATH)
-  : undefined;
-
 export const config = {
   runner: 'local',
   specs: [path.resolve(process.cwd(), 'test/specs/ios.spec.ts')],
@@ -45,11 +41,8 @@ export const config = {
     'appium:newCommandTimeout': 120,
     'appium:wdaLaunchTimeout': 300_000,
     'appium:wdaConnectionTimeout': 300_000,
-    ...(wdaBootstrapPath
-      ? {
-          'appium:useXctestrunFile': true,
-          'appium:bootstrapPath': wdaBootstrapPath,
-        }
+    ...(process.env.IOS_WDA_URL
+      ? { 'appium:webDriverAgentUrl': process.env.IOS_WDA_URL }
       : {}),
     'appium:showXcodeLog': true,
   }],
