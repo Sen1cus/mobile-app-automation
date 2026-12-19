@@ -41,7 +41,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
-          emulator -accel-check
+          test -r /dev/kvm && test -w /dev/kvm
 
       - name: Start Android emulator and run tests
         uses: ReactiveCircus/android-emulator-runner@v2
