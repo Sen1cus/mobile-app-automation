@@ -78,12 +78,31 @@ jobs:
         run: |
           set -euo pipefail
 
-          WDA_PROJECT="$(find "$HOME/.appium" -type d -name WebDriverAgent.xcodeproj -print -quit)"
-          DRIVER_PACKAGE="$(find "$HOME/.appium" -path '*/appium-xcuitest-driver/package.json' -print -quit)"
+          APPIUM_HOME="${APPIUM_HOME:-$HOME/.appium}"
+          WDA_PROJECT=""
+          DRIVER_PACKAGE=""
+
+          if [ -d "$APPIUM_HOME" ]; then
+            WDA_PROJECT="$(find "$APPIUM_HOME" -type d -name WebDriverAgent.xcodeproj -print -quit)"
+            DRIVER_PACKAGE="$(find "$APPIUM_HOME" -path '*/appium-xcuitest-driver/package.json' -print -quit)"
+          fi
+
+          # Appium may use a non-default extension home on hosted runners.
+          # Fall back to searching the runner user's home instead of assuming ~/.appium.
+          if [ -z "$WDA_PROJECT" ]; then
+            WDA_PROJECT="$(find "$HOME" -type d -name WebDriverAgent.xcodeproj -print -quit 2>/dev/null || true)"
+          fi
+          if [ -z "$DRIVER_PACKAGE" ]; then
+            DRIVER_PACKAGE="$(find "$HOME" -path '*/appium-xcuitest-driver/package.json' -print -quit 2>/dev/null || true)"
+          fi
 
           if [ -z "$WDA_PROJECT" ] || [ -z "$DRIVER_PACKAGE" ]; then
             echo "Could not locate the installed XCUITest driver or WebDriverAgent project."
-            find "$HOME/.appium" -maxdepth 5 -type d | head -100
+            echo "APPIUM_HOME: $APPIUM_HOME"
+            echo "Installed Appium drivers:"
+            npx appium driver list --installed || true
+            echo "Matching files under HOME:"
+            find "$HOME" \( -type d -name WebDriverAgent.xcodeproj -o -type f -path '*/appium-xcuitest-driver/package.json' \) -print 2>/dev/null | head -100
             exit 1
           fi
 
