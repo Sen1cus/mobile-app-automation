@@ -41,6 +41,11 @@ export const config = {
     'appium:autoGrantPermissions': true,
     'appium:noReset': false,
     'appium:newCommandTimeout': 120,
+    // GitHub-hosted emulators can be slow during the first Appium session
+    // while Appium Settings and the UiAutomator2 server are installed.
+    'appium:adbExecTimeout': 120_000,
+    'appium:uiautomator2ServerInstallTimeout': 120_000,
+    'appium:uiautomator2ServerLaunchTimeout': 120_000,
   }],
   afterTest: async function (_test: unknown, _context: unknown, { error }: { error?: Error }) {
     if (error) {
