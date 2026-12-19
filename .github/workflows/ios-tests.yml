@@ -66,12 +66,77 @@ jobs:
           fi
           echo "IOS_APP_PATH=$GITHUB_WORKSPACE/$APP_PATH" >> "$GITHUB_ENV"
 
-      - name: Install dependencies and run iOS tests
+      - name: Install dependencies and XCUITest driver
         run: |
           npm install
           npm run setup:ios
           npm run typecheck
-          npm run test:ios
+
+      - name: Resolve Xcode and WebDriverAgent build paths
+        id: wda-environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          WDA_PROJECT="$(find "$HOME/.appium" -type d -name WebDriverAgent.xcodeproj -print -quit)"
+          DRIVER_PACKAGE="$(find "$HOME/.appium" -path '*/appium-xcuitest-driver/package.json' -print -quit)"
+
+          if [ -z "$WDA_PROJECT" ] || [ -z "$DRIVER_PACKAGE" ]; then
+            echo "Could not locate the installed XCUITest driver or WebDriverAgent project."
+            find "$HOME/.appium" -maxdepth 5 -type d | head -100
+            exit 1
+          fi
+
+          XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / {print $2; exit}')"
+          XCUITEST_VERSION="$(node -e 'console.log(require(process.argv[1]).version)' "$DRIVER_PACKAGE")"
+
+          echo "WDA project: $WDA_PROJECT"
+          echo "Xcode version: $XCODE_VERSION"
+          echo "XCUITest driver version: $XCUITEST_VERSION"
+
+          echo "wda_project=$WDA_PROJECT" >> "$GITHUB_OUTPUT"
+          echo "xcode_version=$XCODE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "xcuitest_version=$XCUITEST_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Cache WebDriverAgent DerivedData
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/wda-derived-data
+          key: wda-${{ runner.os }}-${{ runner.arch }}-xcode-${{ steps.wda-environment.outputs.xcode_version }}-ios18.5-iphone16-xcuitest-${{ steps.wda-environment.outputs.xcuitest_version }}-v1
+
+      - name: Build WebDriverAgent for iPhone 16 simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          DERIVED_DATA="$RUNNER_TEMP/wda-derived-data"
+          PRODUCTS="$DERIVED_DATA/Build/Products"
+          XCTESTRUN="$(find "$PRODUCTS" -maxdepth 1 -type f -name 'WebDriverAgentRunner_iphonesimulator*.xctestrun' -print -quit 2>/dev/null || true)"
+
+          if [ -z "$XCTESTRUN" ]; then
+            echo "No compatible cached .xctestrun file found. Building WebDriverAgent."
+            xcodebuild build-for-testing \
+              -project "${{ steps.wda-environment.outputs.wda_project }}" \
+              -scheme WebDriverAgentRunner \
+              -destination "platform=iOS Simulator,id=$IOS_UDID" \
+              -derivedDataPath "$DERIVED_DATA" \
+              CODE_SIGNING_ALLOWED=NO
+          else
+            echo "Reusing cached WebDriverAgent test bundle: $XCTESTRUN"
+          fi
+
+          XCTESTRUN="$(find "$PRODUCTS" -maxdepth 1 -type f -name 'WebDriverAgentRunner_iphonesimulator*.xctestrun' -print -quit)"
+          if [ -z "$XCTESTRUN" ]; then
+            echo "WebDriverAgent build did not produce the expected simulator .xctestrun file."
+            find "$DERIVED_DATA/Build/Products" -maxdepth 2 -type f | head -100
+            exit 1
+          fi
+
+          echo "WDA bootstrap path: $PRODUCTS"
+          echo "IOS_WDA_BOOTSTRAP_PATH=$PRODUCTS" >> "$GITHUB_ENV"
+
+      - name: Run iOS tests
+        run: npm run test:ios
 
       - name: Upload diagnostic screenshots
         if: failure()
