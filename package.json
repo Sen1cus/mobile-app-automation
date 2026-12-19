@@ -10,8 +10,8 @@
     "test:forms": "wdio run ./config/wdio.android.conf.ts --spec ./test/specs/forms.spec.ts",
     "typecheck": "tsc --noEmit",
     "setup:appium": "npm run setup:android",
-    "setup:android": "appium driver install uiautomator2",
-    "setup:ios": "appium driver install xcuitest",
+    "setup:android": "node scripts/setup-appium-driver.js uiautomator2",
+    "setup:ios": "node scripts/setup-appium-driver.js xcuitest",
     "test:ios": "wdio run ./config/wdio.ios.conf.ts"
   },
   "devDependencies": {
