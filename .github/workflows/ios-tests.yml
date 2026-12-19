@@ -106,7 +106,8 @@ jobs:
             exit 1
           fi
 
-          XCODE_VERSION="$(xcodebuild -version | awk '/^Xcode / {print $2; exit}')"
+          XCODE_VERSION_OUTPUT="$(xcodebuild -version)"
+          XCODE_VERSION="$(printf '%s\\n' "$XCODE_VERSION_OUTPUT" | awk '/^Xcode / {print $2}')"
           XCUITEST_VERSION="$(node -e 'console.log(require(process.argv[1]).version)' "$DRIVER_PACKAGE")"
 
           echo "WDA project: $WDA_PROJECT"
