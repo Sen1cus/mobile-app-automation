@@ -152,71 +152,23 @@ jobs:
             exit 1
           fi
 
-      - name: Start WebDriverAgent and run iOS tests
+      - name: Run iOS tests with prebuilt WebDriverAgent
         shell: bash
         run: |
           set -euo pipefail
 
-          DERIVED_DATA="$RUNNER_TEMP/wda-derived-data"
-          WDA_LOG="$RUNNER_TEMP/wda.log"
-          XCTESTRUN="$(find "$DERIVED_DATA/Build/Products" -maxdepth 1 -type f -name 'WebDriverAgentRunner_iphonesimulator*.xctestrun' -print -quit)"
+          WDA_PRODUCTS="$RUNNER_TEMP/wda-derived-data/Build/Products"
+          XCTESTRUN="$(find "$WDA_PRODUCTS" -maxdepth 1 -type f -name 'WebDriverAgentRunner_iphonesimulator*.xctestrun' -print -quit)"
 
           if [ -z "$XCTESTRUN" ]; then
             echo "Could not find the prebuilt WebDriverAgent .xctestrun file."
-            find "$DERIVED_DATA/Build/Products" -maxdepth 2 -type f | head -100
-            exit 1
-          fi
-          echo "Using WebDriverAgent test configuration: $XCTESTRUN"
-
-          if lsof -nP -iTCP:8100 -sTCP:LISTEN >/dev/null 2>&1; then
-            echo "Port 8100 is already occupied; refusing to attach to an unknown WDA process."
-            lsof -nP -iTCP:8100 -sTCP:LISTEN || true
+            find "$WDA_PRODUCTS" -maxdepth 2 -type f | head -100
             exit 1
           fi
 
-          echo "Starting WebDriverAgent from the prebuilt .xctestrun file..."
-          xcodebuild test-without-building \
-            -xctestrun "$XCTESTRUN" \
-            -destination "platform=iOS Simulator,id=$IOS_UDID" \
-            -parallel-testing-enabled NO > "$WDA_LOG" 2>&1 &
-          WDA_PID=$!
-
-          cleanup_wda() {
-            echo "Stopping WebDriverAgent xcodebuild process (PID $WDA_PID)."
-            kill "$WDA_PID" 2>/dev/null || true
-            wait "$WDA_PID" 2>/dev/null || true
-          }
-          trap cleanup_wda EXIT
-
-          WDA_READY=0
-          for attempt in $(seq 1 90); do
-            if ! kill -0 "$WDA_PID" 2>/dev/null; then
-              echo "The xcodebuild WDA process exited before the server became ready."
-              break
-            fi
-
-            if curl --fail --silent http://127.0.0.1:8100/status; then
-              echo
-              WDA_READY=1
-              break
-            fi
-
-            sleep 2
-          done
-
-          if [ "$WDA_READY" -ne 1 ]; then
-            echo "WebDriverAgent did not become ready within 180 seconds."
-            echo "Last 250 lines of WDA log:"
-            tail -n 250 "$WDA_LOG" || true
-            echo "WebDriverAgent-related simulator processes:"
-            xcrun simctl spawn "$IOS_UDID" launchctl list | grep -i webdriver || true
-            echo "Port 8100 listeners:"
-            lsof -nP -iTCP:8100 -sTCP:LISTEN || true
-            exit 1
-          fi
-
-          echo "WebDriverAgent is ready. Running WDIO tests against the existing WDA session."
-          IOS_WDA_URL="http://127.0.0.1:8100" npm run test:ios
+          echo "Using prebuilt WebDriverAgent products: $WDA_PRODUCTS"
+          echo "Using test configuration: $XCTESTRUN"
+          WDA_BOOTSTRAP_PATH="$WDA_PRODUCTS" npm run test:ios
 
       - name: Upload diagnostic screenshots
         if: failure()
