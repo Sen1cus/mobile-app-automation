@@ -59,6 +59,13 @@ jobs:
             npm install
             npm run setup:android
             npm run typecheck
+            echo "=== Order-independence check: Forms -> Login ==="
+            npm run test:forms
+            npm run test:login
+            echo "=== Order-independence check: Login -> Forms ==="
+            npm run test:login
+            npm run test:forms
+            echo "=== Full Android regression suite ==="
             npm run test:android
 
       - name: Upload diagnostic screenshots
