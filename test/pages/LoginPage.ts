@@ -55,13 +55,6 @@ class LoginPage {
     await this.emailInput.setValue(email);
     await this.passwordInput.setValue(password);
 
-    // The soft keyboard can cover the submit button on smaller screens.
-    try {
-      await browser.hideKeyboard();
-    } catch {
-      // The keyboard may already be hidden.
-    }
-
     await this.submitButton.click();
   }
 
