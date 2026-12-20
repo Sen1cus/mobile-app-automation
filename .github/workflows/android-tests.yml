@@ -59,11 +59,13 @@ jobs:
             npm install
             npm run setup:android
             npm run typecheck
-            echo "=== Order-independence check: Forms -> Login ==="
+            echo "=== Individual scenario check: Forms -> Login positive -> Login negative ==="
             npm run test:forms
-            npm run test:login
-            echo "=== Order-independence check: Login -> Forms ==="
-            npm run test:login
+            WDIO_MOCHA_GREP="should accept a valid email and password" npm run test:login
+            WDIO_MOCHA_GREP="should display a validation message for an invalid email" npm run test:login
+            echo "=== Individual scenario check: Login negative -> Login positive -> Forms ==="
+            WDIO_MOCHA_GREP="should display a validation message for an invalid email" npm run test:login
+            WDIO_MOCHA_GREP="should accept a valid email and password" npm run test:login
             npm run test:forms
             echo "=== Full Android regression suite ==="
             npm run test:android
