@@ -9,7 +9,7 @@ The target is the official [WebdriverIO Native Demo App](https://github.com/webd
 - Android Emulator is the mandatory execution target.
 - iOS Simulator is included as an additional platform target.
 - The same scenarios and Page Objects are intended to run on both platforms.
-- Tests are independent and can be run separately or together. Android CI verifies both spec execution orders (Forms → Login and Login → Forms), with each spec started in a separate WDIO process.
+- Tests are independent and can be run separately or together. Android CI runs each of the three scenarios individually, in both execution orders, with every scenario started in a separate WDIO process.
 - Page Object Model separates screen interactions from test assertions.
 - Prefer accessibility identifiers and stable test IDs; avoid XPath and fixed sleeps.
 - App binaries are downloaded from the pinned upstream release and are not committed to this repository.
@@ -209,7 +209,7 @@ The following must be confirmed by actual platform runs:
 
 - Selectors resolve against the packaged Android and iOS applications.
 - Keyboard handling and native alert behavior work on both platforms.
-- Each Android spec passes on its own and in both execution orders (Forms → Login and Login → Forms), followed by a complete regression run.
+- Each Android scenario passes on its own. CI then verifies both scenario orders (Forms → Login positive → Login negative, and Login negative → Login positive → Forms), followed by a complete regression run.
 - Both GitHub Actions workflows complete successfully.
 
 No platform should be described as passing until its run has been observed and reviewed.
