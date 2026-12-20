@@ -70,6 +70,28 @@ cd mobile-app-automation
 npm install
 ```
 
+### Test credentials
+
+Login test credentials are never stored in the test source code. The project reads `TEST_USER_EMAIL` and `TEST_USER_PASSWORD` through a centralized configuration module.
+
+For local execution, copy `.env.example` to `.env` and set the values for your test account:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edit `.env` before running the Login tests. The `.env` file is ignored by Git and must not be committed. `.env.example` contains placeholders only.
+
+For GitHub Actions, configure repository secrets named `TEST_USER_EMAIL` and `TEST_USER_PASSWORD` under **Settings → Secrets and variables → Actions**. Both Android and iOS workflows inject these secrets as environment variables. The Login tests fail fast with a clear configuration error if either variable is missing.
+
+The current Native Demo App does not perform backend authentication; these values are synthetic test inputs used to exercise the same credential-injection architecture that a real authenticated application would use. Do not use personal or production credentials.
+
 Install the driver for the platform you intend to run:
 
 ```bash
@@ -141,6 +163,7 @@ The emulator/simulator must be running before test execution. WebdriverIO starts
 
 - `config/wdio.android.conf.ts`: Android capabilities and UiAutomator2.
 - `config/wdio.ios.conf.ts`: iOS capabilities and XCUITest.
+- `test/config/auth.config.ts`: validates and exposes credentials from environment variables; local `.env` loading is handled by `dotenv`.
 
 Android environment variables:
 
@@ -162,8 +185,8 @@ iOS environment variables:
 
 Two GitHub Actions workflows are provided:
 
-- [Android tests](.github/workflows/android-tests.yml) runs on pushes, pull requests, manual dispatch and a nightly schedule using a hosted Linux runner and Android Emulator.
-- [iOS tests](.github/workflows/ios-tests.yml) runs on pushes, pull requests, manual dispatch and a nightly schedule using a hosted macOS runner and iOS Simulator.
+- [Android tests](.github/workflows/android-tests.yml) runs on pushes, pull requests, manual dispatch and a nightly schedule using a hosted Linux runner and Android Emulator. Login credentials are read from GitHub Actions Secrets (`TEST_USER_EMAIL` and `TEST_USER_PASSWORD`).
+- [iOS tests](.github/workflows/ios-tests.yml) runs on pushes, pull requests, manual dispatch and a nightly schedule using a hosted macOS runner and iOS Simulator. Login credentials are read from the same GitHub Actions Secrets.
 
 Both workflows download the pinned v2.2.0 app build, install the matching Appium driver, type-check the project and run the test suite. Workflow results and diagnostic artifacts are available in the repository's **Actions** tab.
 
@@ -177,7 +200,10 @@ config/
   wdio.ios.conf.ts
 test/
   data/
-    credentials.ts
+    config/
+      auth.config.ts
+    data/
+      login.test-data.ts
   pages/
     FormsPage.ts
     LoginPage.ts
