@@ -2,7 +2,7 @@ import LoginPage from '../pages/LoginPage';
 import {
   invalidEmailLoginData,
   validLoginData,
-} from '../data/credentials';
+} from '../data/login.test-data';
 
 describe('Login form', () => {
   beforeEach(async () => {
