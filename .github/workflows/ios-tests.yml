@@ -17,6 +17,9 @@ jobs:
   ios-tests:
     runs-on: macos-15
     timeout-minutes: 35
+    env:
+      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
 
     steps:
       - name: Checkout repository
