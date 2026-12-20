@@ -22,12 +22,6 @@ class FormsPage {
   async enterText(value: string): Promise<void> {
     await this.textInput.clearValue();
     await this.textInput.setValue(value);
-
-    try {
-      await browser.hideKeyboard();
-    } catch {
-      // The keyboard may already be hidden.
-    }
   }
 
   async expectTextResult(value: string): Promise<void> {
