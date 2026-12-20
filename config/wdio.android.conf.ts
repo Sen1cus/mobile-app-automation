@@ -29,6 +29,9 @@ export const config = {
   mochaOpts: {
     ui: 'bdd',
     timeout: 60_000,
+    ...(process.env.WDIO_MOCHA_GREP
+      ? { grep: process.env.WDIO_MOCHA_GREP }
+      : {}),
   },
   capabilities: [{
     platformName: 'Android',
