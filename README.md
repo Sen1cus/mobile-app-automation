@@ -185,7 +185,7 @@ iOS environment variables:
 
 Two GitHub Actions workflows are provided:
 
-- [Android tests](.github/workflows/android-tests.yml) runs on pushes, pull requests, manual dispatch and a nightly schedule using a hosted Linux runner and Android Emulator. Login credentials are read from GitHub Actions Secrets (`TEST_USER_EMAIL` and `TEST_USER_PASSWORD`).
+- [Android tests](.github/workflows/android-tests.yml) runs on pushes, pull requests, manual dispatch and an hourly schedule using a hosted Linux runner and Android Emulator. Login credentials are read from GitHub Actions Secrets (`TEST_USER_EMAIL` and `TEST_USER_PASSWORD`).
 - [iOS tests](.github/workflows/ios-tests.yml) runs on pushes, pull requests, manual dispatch and a nightly schedule using a hosted macOS runner and iOS Simulator. Login credentials are read from the same GitHub Actions Secrets.
 
 Both workflows download the pinned v2.2.0 app build, install the matching Appium driver, type-check the project and run the test suite. Workflow results and diagnostic artifacts are available in the repository's **Actions** tab.
@@ -199,17 +199,18 @@ config/
   wdio.android.conf.ts
   wdio.ios.conf.ts
 test/
+  config/
+    auth.config.ts
   data/
-    config/
-      auth.config.ts
-    data/
-      login.test-data.ts
+    login.test-data.ts
   pages/
     FormsPage.ts
     LoginPage.ts
   specs/
     forms.spec.ts
     login.spec.ts
+.env.example
+.env                  # local only; ignored by Git
 apps/                 # downloaded app binaries; ignored by Git
 .github/workflows/
   android-tests.yml
