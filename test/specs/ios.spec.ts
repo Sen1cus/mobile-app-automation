@@ -3,7 +3,7 @@ import FormsPage from '../pages/FormsPage';
 import {
   invalidEmailLoginData,
   validLoginData,
-} from '../data/credentials';
+} from '../data/login.test-data';
 
 describe('iOS mobile app', () => {
   describe('Login form', () => {
