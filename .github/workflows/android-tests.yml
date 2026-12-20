@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 25
     env:
       ANDROID_I_WANT_MY_TCG: 'yes'
+      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
 
     steps:
       - name: Checkout repository
